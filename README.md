@@ -10,7 +10,7 @@ A full-stack inventory management web app. The React frontend talks to a Spring 
 | Backend | Java 21, Spring Boot 3.x, Spring Web, Spring Security, Spring Data JPA, Bean Validation |
 | Database | MySQL 8.4 |
 | Build tools | Maven (via the included `mvnw` wrapper), npm |
-| Dev tools | Git, VS Code / IntelliJ IDEA, MySQL Workbench (optional) |
+| Dev tools | Git, VS Code, MySQL Workbench |
 
 ## Prerequisites
 
@@ -31,7 +31,7 @@ npm --version
 Get-Service MySQL84
 ```
 
-## How to Run (Every Time You Reopen the Project)
+## How to Run
 
 You need three things running: MySQL, the backend, and the frontend. The backend and frontend each need their own terminal window.
 
