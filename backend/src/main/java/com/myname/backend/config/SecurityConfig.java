@@ -43,9 +43,11 @@ public class SecurityConfig {
                 .requestMatchers("/error").permitAll()
                 .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
                 .requestMatchers("/api/users/**").hasRole("ADMIN")
-                // Future inventory rules go here, for example:
-                // .requestMatchers(HttpMethod.GET, "/api/products/**").hasAnyRole("ADMIN", "STAFF")
-                // .requestMatchers("/api/products/**").hasRole("ADMIN")
+                // Products: everyone logged in can view and adjust stock; only ADMIN can add, edit, delete.
+                // Order matters: the first matching rule wins.
+                .requestMatchers(HttpMethod.GET, "/api/products/**").hasAnyRole("ADMIN", "STAFF")
+                .requestMatchers(HttpMethod.PATCH, "/api/products/*/stock").hasAnyRole("ADMIN", "STAFF")
+                .requestMatchers("/api/products/**").hasRole("ADMIN")
                 .anyRequest().authenticated())
             .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             .addFilterBefore(new JwtAuthFilter(jwtService, userDetailsService),
