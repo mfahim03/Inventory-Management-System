@@ -4,6 +4,7 @@ import Layout from './components/Layout.jsx'
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import Dashboard from './pages/Dashboard.jsx'
+import Products from './pages/Products.jsx'
 import Users from './pages/Users.jsx'
 
 export default function App() {
@@ -17,13 +18,12 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
           <Route path="/" element={<Dashboard />} />
+          <Route path="/products" element={<Products />} />
 
           {/* Admin only */}
           <Route element={<ProtectedRoute roles={['ADMIN']} />}>
             <Route path="/users" element={<Users />} />
           </Route>
-
-          {/* Future inventory pages go here */}
         </Route>
       </Route>
 

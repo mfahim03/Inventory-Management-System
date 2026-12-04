@@ -16,6 +16,7 @@ export default function Layout() {
         <strong>Inventory</strong>
         <div className="nav-links">
           <Link to="/">Dashboard</Link>
+          <Link to="/products">Products</Link>
           {user.role === 'ADMIN' && <Link to="/users">Users</Link>}
         </div>
         <div className="nav-user">

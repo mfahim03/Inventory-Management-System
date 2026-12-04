@@ -59,3 +59,37 @@ button.danger:hover:not(:disabled) { background: #b91c1c; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e5e7eb; font-size: 14px; }
 .actions { display: flex; gap: 8px; }
+
+/* ---- Products ---- */
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.page-header h1 { margin: 0; }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 12px; }
+.toolbar .search { flex: 1; min-width: 220px; }
+label.checkbox { flex-direction: row; align-items: center; gap: 6px; white-space: nowrap; }
+
+button.secondary { background: #e5e7eb; color: #111827; }
+button.secondary:hover:not(:disabled) { background: #d1d5db; }
+
+textarea {
+  padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 6px;
+  font-size: 14px; font-family: inherit; resize: vertical;
+}
+
+.product-form { display: flex; flex-direction: column; gap: 12px; }
+.product-form h3 { margin: 0; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.form-actions { display: flex; gap: 8px; }
+
+.stock-adjuster { display: flex; align-items: center; gap: 4px; }
+.stock-adjuster input { width: 64px; text-align: center; }
+.stock-adjuster button { padding: 6px 12px; font-weight: 700; }
+
+.small { font-size: 12px; }
+.badge.low { background: #fecaca; color: #991b1b; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-top: 16px; }
+.stat { display: flex; flex-direction: column; gap: 4px; margin-bottom: 0; }
+.stat-label { font-size: 13px; color: #6b7280; }
+.stat-value { font-size: 28px; font-weight: 700; }
+.stat-value.warn { color: #dc2626; }
