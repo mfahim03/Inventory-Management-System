@@ -13,6 +13,8 @@ export default function Products() {
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [lowOnly, setLowOnly] = useState(false)
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
   // null = form closed, {} = adding a new product, a product object = editing it
   const [editing, setEditing] = useState(null)
 
@@ -39,6 +41,12 @@ export default function Products() {
       return [p.name, p.sku, p.category].some((v) => v && v.toLowerCase().includes(q))
     })
   }, [products, search, lowOnly])
+
+  // Pagination (done in the browser; fine for hundreds of products)
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
+  const currentPage = Math.min(page, totalPages)
+  const firstIndex = (currentPage - 1) * pageSize
+  const visible = filtered.slice(firstIndex, firstIndex + pageSize)
 
   // Throws on failure so the form can show the message.
   async function handleSave(payload) {
@@ -95,10 +103,16 @@ export default function Products() {
           className="search"
           placeholder="Search by name, SKU or category"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value)
+            setPage(1)
+          }}
         />
         <label className="checkbox">
-          <input type="checkbox" checked={lowOnly} onChange={(e) => setLowOnly(e.target.checked)} />
+          <input type="checkbox" checked={lowOnly} onChange={(e) => {
+              setLowOnly(e.target.checked)
+              setPage(1)
+            }} />
           Low stock only
         </label>
       </div>
@@ -115,6 +129,7 @@ export default function Products() {
               : 'No products match your filters.'}
           </p>
         ) : (
+          <>
           <table>
             <thead>
               <tr>
@@ -128,7 +143,7 @@ export default function Products() {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((p) => (
+              {visible.map((p) => (
                 <tr key={p.id}>
                   <td>{p.sku}</td>
                   <td>
@@ -160,6 +175,42 @@ export default function Products() {
               ))}
             </tbody>
           </table>
+
+          <div className="pagination">
+            <span className="muted">
+              Showing {firstIndex + 1}-{firstIndex + visible.length} of {filtered.length}
+            </span>
+            <div className="pagination-controls">
+              <label className="checkbox">
+                Rows per page
+                <select
+                  value={pageSize}
+                  onChange={(e) => {
+                    setPageSize(Number(e.target.value))
+                    setPage(1)
+                  }}
+                >
+                  <option value={10}>10</option>
+                  <option value={25}>25</option>
+                  <option value={50}>50</option>
+                </select>
+              </label>
+              <button className="secondary" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>
+                Previous
+              </button>
+              <span>
+                Page {currentPage} of {totalPages}
+              </span>
+              <button
+                className="secondary"
+                disabled={currentPage >= totalPages}
+                onClick={() => setPage(currentPage + 1)}
+              >
+                Next
+              </button>
+            </div>
+          </div>
+          </>
         )}
       </div>
     </>
