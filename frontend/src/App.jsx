@@ -6,6 +6,9 @@ import Register from './pages/Register.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Products from './pages/Products.jsx'
 import Users from './pages/Users.jsx'
+import Departments from './pages/Departments.jsx'
+import Team from './pages/Team.jsx'
+import Reports from './pages/Reports.jsx'
 
 export default function App() {
   return (
@@ -23,6 +26,17 @@ export default function App() {
           {/* Admin only */}
           <Route element={<ProtectedRoute roles={['ADMIN']} />}>
             <Route path="/users" element={<Users />} />
+            <Route path="/departments" element={<Departments />} />
+          </Route>
+
+          {/* Head of Department only */}
+          <Route element={<ProtectedRoute roles={['HOD']} />}>
+            <Route path="/team" element={<Team />} />
+          </Route>
+
+          {/* Admin and Head of Department */}
+          <Route element={<ProtectedRoute roles={['ADMIN', 'HOD']} />}>
+            <Route path="/reports" element={<Reports />} />
           </Route>
         </Route>
       </Route>

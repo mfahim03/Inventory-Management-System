@@ -100,3 +100,38 @@ textarea {
   gap: 12px; padding-top: 14px;
 }
 .pagination-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+/* ---- Departments, team, reports ---- */
+.badge.hod { background: #ddd6fe; color: #5b21b6; }
+
+.notice {
+  background: #fef3c7; color: #92400e; padding: 10px 14px; border-radius: 8px; margin: 12px 0;
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.chip {
+  background: #e0e7ff; color: #3730a3; font-size: 12px; padding: 2px 8px; border-radius: 999px;
+}
+
+.head-picker { display: flex; gap: 8px; align-items: center; }
+.head-picker select { min-width: 260px; }
+
+.checklist {
+  max-height: 280px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 6px;
+  padding: 6px 10px; margin: 8px 0;
+}
+label.check-row { flex-direction: row; align-items: center; gap: 8px; padding: 4px 0; font-size: 14px; }
+
+.tabs { display: flex; gap: 4px; background: #e5e7eb; padding: 4px; border-radius: 8px; }
+.tab { background: transparent; color: #374151; }
+.tab:hover:not(:disabled) { background: #d1d5db; }
+.tab.active, .tab.active:hover:not(:disabled) { background: #fff; color: #111827; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+
+.chart-box { width: 100%; height: 320px; }
+.chart-box.small-chart { height: 260px; }
+
+@media print {
+  .navbar, .no-print { display: none !important; }
+  body { background: #fff; }
+  .card { box-shadow: none; border: 1px solid #e5e7eb; break-inside: avoid; }
+}

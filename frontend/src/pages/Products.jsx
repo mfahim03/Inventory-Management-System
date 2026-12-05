@@ -9,10 +9,12 @@ export default function Products() {
   const isAdmin = user.role === 'ADMIN'
 
   const [products, setProducts] = useState([])
+  const [departments, setDepartments] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [lowOnly, setLowOnly] = useState(false)
+  const [mineOnly, setMineOnly] = useState(false)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   // null = form closed, {} = adding a new product, a product object = editing it
@@ -31,16 +33,23 @@ export default function Products() {
 
   useEffect(() => {
     load()
-  }, [])
+    if (isAdmin) {
+      api
+        .get('/departments')
+        .then(({ data }) => setDepartments(data))
+        .catch(() => {})
+    }
+  }, [isAdmin])
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
     return products.filter((p) => {
       if (lowOnly && !p.lowStock) return false
+      if (mineOnly && !p.canAdjust) return false
       if (!q) return true
-      return [p.name, p.sku, p.category].some((v) => v && v.toLowerCase().includes(q))
+      return [p.name, p.sku, p.category, p.departmentName].some((v) => v && v.toLowerCase().includes(q))
     })
-  }, [products, search, lowOnly])
+  }, [products, search, lowOnly, mineOnly])
 
   // Pagination (done in the browser; fine for hundreds of products)
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
@@ -70,7 +79,7 @@ export default function Products() {
   }
 
   async function handleDelete(product) {
-    if (!window.confirm(`Delete "${product.name}"? This cannot be undone.`)) return
+    if (!window.confirm(`Delete "${product.name}"? This also removes its stock history. This cannot be undone.`)) return
     setError('')
     try {
       await api.delete(`/products/${product.id}`)
@@ -80,6 +89,13 @@ export default function Products() {
     }
   }
 
+  const emptyMessage = () => {
+    if (products.length > 0) return 'No products match your filters.'
+    if (isAdmin) return 'No products yet. Click "Add product" to create the first one.'
+    if (!user.departmentName) return 'You are not in a department yet, so there are no products to show.'
+    return 'There are no products in your department yet.'
+  }
+
   return (
     <>
       <div className="page-header">
@@ -87,12 +103,20 @@ export default function Products() {
         {isAdmin && !editing && <button onClick={() => setEditing({})}>+ Add product</button>}
       </div>
 
+      {!isAdmin && user.departmentName && (
+        <p className="muted">
+          Showing products of the <strong>{user.departmentName}</strong> department.
+          {user.role === 'STAFF' && ' You can adjust stock only for products assigned to you.'}
+        </p>
+      )}
+
       {error && <p className="error">{error}</p>}
 
       {editing && (
         <ProductForm
           key={editing.id ?? 'new'}
           initial={editing}
+          departments={departments}
           onSubmit={handleSave}
           onCancel={() => setEditing(null)}
         />
@@ -101,7 +125,7 @@ export default function Products() {
       <div className="toolbar">
         <input
           className="search"
-          placeholder="Search by name, SKU or category"
+          placeholder="Search by name, SKU, category or department"
           value={search}
           onChange={(e) => {
             setSearch(e.target.value)
@@ -109,107 +133,134 @@ export default function Products() {
           }}
         />
         <label className="checkbox">
-          <input type="checkbox" checked={lowOnly} onChange={(e) => {
+          <input
+            type="checkbox"
+            checked={lowOnly}
+            onChange={(e) => {
               setLowOnly(e.target.checked)
               setPage(1)
-            }} />
+            }}
+          />
           Low stock only
         </label>
+        {user.role === 'STAFF' && (
+          <label className="checkbox">
+            <input
+              type="checkbox"
+              checked={mineOnly}
+              onChange={(e) => {
+                setMineOnly(e.target.checked)
+                setPage(1)
+              }}
+            />
+            My products only
+          </label>
+        )}
       </div>
 
       <div className="card table-wrap">
         {loading ? (
           <p>Loading...</p>
         ) : filtered.length === 0 ? (
-          <p className="muted">
-            {products.length === 0
-              ? isAdmin
-                ? 'No products yet. Click "Add product" to create the first one.'
-                : 'No products yet.'
-              : 'No products match your filters.'}
-          </p>
+          <p className="muted">{emptyMessage()}</p>
         ) : (
           <>
-          <table>
-            <thead>
-              <tr>
-                <th>SKU</th>
-                <th>Name</th>
-                <th>Category</th>
-                <th>Price</th>
-                <th>Stock</th>
-                <th>Adjust stock</th>
-                {isAdmin && <th></th>}
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((p) => (
-                <tr key={p.id}>
-                  <td>{p.sku}</td>
-                  <td>
-                    {p.name}
-                    {p.description && <div className="muted small">{p.description}</div>}
-                  </td>
-                  <td>{p.category || <span className="muted">-</span>}</td>
-                  <td>{Number(p.price).toFixed(2)}</td>
-                  <td>
-                    <strong>{p.quantity}</strong>{' '}
-                    {p.lowStock ? (
-                      <span className="badge low">{p.quantity === 0 ? 'OUT' : 'LOW'}</span>
-                    ) : null}
-                  </td>
-                  <td>
-                    <StockAdjuster onAdjust={(change) => handleAdjust(p, change)} />
-                  </td>
-                  {isAdmin && (
-                    <td className="actions">
-                      <button className="secondary" onClick={() => setEditing(p)}>
-                        Edit
-                      </button>
-                      <button className="danger" onClick={() => handleDelete(p)}>
-                        Delete
-                      </button>
-                    </td>
-                  )}
+            <table>
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Name</th>
+                  <th>Department</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Responsible</th>
+                  <th>Adjust stock</th>
+                  {isAdmin && <th></th>}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {visible.map((p) => (
+                  <tr key={p.id}>
+                    <td>{p.sku}</td>
+                    <td>
+                      {p.name}
+                      <div className="muted small">{p.category}</div>
+                    </td>
+                    <td>{p.departmentName || <span className="muted">Unassigned</span>}</td>
+                    <td>{Number(p.price).toFixed(2)}</td>
+                    <td>
+                      <strong>{p.quantity}</strong>{' '}
+                      {p.lowStock ? <span className="badge low">{p.quantity === 0 ? 'OUT' : 'LOW'}</span> : null}
+                    </td>
+                    <td>
+                      {p.managers.length === 0 ? (
+                        <span className="muted">-</span>
+                      ) : (
+                        <div className="chips">
+                          {p.managers.map((m) => (
+                            <span key={m.id} className="chip" title={`@${m.username}`}>
+                              {m.fullName}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </td>
+                    <td>
+                      {p.canAdjust ? (
+                        <StockAdjuster onAdjust={(change) => handleAdjust(p, change)} />
+                      ) : (
+                        <span className="muted small">View only</span>
+                      )}
+                    </td>
+                    {isAdmin && (
+                      <td className="actions">
+                        <button className="secondary" onClick={() => setEditing(p)}>
+                          Edit
+                        </button>
+                        <button className="danger" onClick={() => handleDelete(p)}>
+                          Delete
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
 
-          <div className="pagination">
-            <span className="muted">
-              Showing {firstIndex + 1}-{firstIndex + visible.length} of {filtered.length}
-            </span>
-            <div className="pagination-controls">
-              <label className="checkbox">
-                Rows per page
-                <select
-                  value={pageSize}
-                  onChange={(e) => {
-                    setPageSize(Number(e.target.value))
-                    setPage(1)
-                  }}
-                >
-                  <option value={10}>10</option>
-                  <option value={25}>25</option>
-                  <option value={50}>50</option>
-                </select>
-              </label>
-              <button className="secondary" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>
-                Previous
-              </button>
-              <span>
-                Page {currentPage} of {totalPages}
+            <div className="pagination">
+              <span className="muted">
+                Showing {firstIndex + 1}-{firstIndex + visible.length} of {filtered.length}
               </span>
-              <button
-                className="secondary"
-                disabled={currentPage >= totalPages}
-                onClick={() => setPage(currentPage + 1)}
-              >
-                Next
-              </button>
+              <div className="pagination-controls">
+                <label className="checkbox">
+                  Rows per page
+                  <select
+                    value={pageSize}
+                    onChange={(e) => {
+                      setPageSize(Number(e.target.value))
+                      setPage(1)
+                    }}
+                  >
+                    <option value={10}>10</option>
+                    <option value={25}>25</option>
+                    <option value={50}>50</option>
+                  </select>
+                </label>
+                <button className="secondary" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>
+                  Previous
+                </button>
+                <span>
+                  Page {currentPage} of {totalPages}
+                </span>
+                <button
+                  className="secondary"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setPage(currentPage + 1)}
+                >
+                  Next
+                </button>
+              </div>
             </div>
-          </div>
           </>
         )}
       </div>

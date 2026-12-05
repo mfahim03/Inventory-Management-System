@@ -64,6 +64,9 @@ export default function Users() {
   return (
     <>
       <h1>Users</h1>
+      <p className="muted">
+        To make someone a Head of Department (HOD), open <strong>Departments</strong> and assign them there.
+      </p>
       {error && <p className="error">{error}</p>}
 
       <form className="card inline-form" onSubmit={handleCreate}>
@@ -95,6 +98,7 @@ export default function Users() {
               <tr>
                 <th>Name</th>
                 <th>Username</th>
+                <th>Department</th>
                 <th>Role</th>
                 <th>Status</th>
                 <th></th>
@@ -109,6 +113,7 @@ export default function Users() {
                     <td>
                       {u.username} {isMe && <span className="muted">(you)</span>}
                     </td>
+                    <td>{u.departmentName || <span className="muted">-</span>}</td>
                     <td>
                       <select
                         value={u.role}
@@ -117,6 +122,11 @@ export default function Users() {
                       >
                         <option value="STAFF">STAFF</option>
                         <option value="ADMIN">ADMIN</option>
+                        {u.role === 'HOD' && (
+                          <option value="HOD" disabled>
+                            HOD
+                          </option>
+                        )}
                       </select>
                     </td>
                     <td>{u.enabled ? 'Active' : 'Disabled'}</td>

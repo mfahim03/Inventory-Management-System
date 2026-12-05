@@ -10,6 +10,9 @@ export default function Layout() {
     navigate('/login')
   }
 
+  const isAdmin = user.role === 'ADMIN'
+  const isHod = user.role === 'HOD'
+
   return (
     <>
       <nav className="navbar">
@@ -17,7 +20,10 @@ export default function Layout() {
         <div className="nav-links">
           <Link to="/">Dashboard</Link>
           <Link to="/products">Products</Link>
-          {user.role === 'ADMIN' && <Link to="/users">Users</Link>}
+          {isHod && <Link to="/team">My Team</Link>}
+          {(isAdmin || isHod) && <Link to="/reports">Reports</Link>}
+          {isAdmin && <Link to="/departments">Departments</Link>}
+          {isAdmin && <Link to="/users">Users</Link>}
         </div>
         <div className="nav-user">
           <span>
