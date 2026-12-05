@@ -42,11 +42,13 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/error").permitAll()
                 .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
-                .requestMatchers("/api/users/**").hasRole("ADMIN")
-                // Products: everyone logged in can view and adjust stock; only ADMIN can add, edit, delete.
-                // Order matters: the first matching rule wins.
-                .requestMatchers(HttpMethod.GET, "/api/products/**").hasAnyRole("ADMIN", "STAFF")
-                .requestMatchers(HttpMethod.PATCH, "/api/products/*/stock").hasAnyRole("ADMIN", "STAFF")
+                .requestMatchers("/api/users/**", "/api/departments/**").hasRole("ADMIN")
+                .requestMatchers("/api/team/**").hasRole("HOD")
+                .requestMatchers("/api/reports/**").hasAnyRole("ADMIN", "HOD")
+                // Products: everyone logged in may call GET and PATCH .../stock, but ProductService
+                // limits WHICH products (own department, assigned products). Only ADMIN can add/edit/delete.
+                .requestMatchers(HttpMethod.GET, "/api/products/**").hasAnyRole("ADMIN", "HOD", "STAFF")
+                .requestMatchers(HttpMethod.PATCH, "/api/products/*/stock").hasAnyRole("ADMIN", "HOD", "STAFF")
                 .requestMatchers("/api/products/**").hasRole("ADMIN")
                 .anyRequest().authenticated())
             .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))

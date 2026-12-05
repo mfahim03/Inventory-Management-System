@@ -6,15 +6,17 @@ import com.myname.backend.dto.StockAdjustRequest;
 import com.myname.backend.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 /**
- * Who can do what is set in SecurityConfig:
- *   GET (view)            -> ADMIN, STAFF
- *   PATCH .../stock       -> ADMIN, STAFF
- *   POST, PUT, DELETE     -> ADMIN only
+ * URL-level rules are in SecurityConfig; finer rules (which products you may see or adjust)
+ * are in ProductService:
+ *   GET                  -> ADMIN (all), HOD and STAFF (own department only)
+ *   PATCH .../stock      -> ADMIN, HOD (own department), STAFF (only products assigned to them)
+ *   POST, PUT, DELETE    -> ADMIN only
  */
 @RestController
 @RequestMapping("/api/products")
@@ -27,13 +29,13 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<ProductResponse> list() {
-        return productService.list();
+    public List<ProductResponse> list(Authentication authentication) {
+        return productService.list(authentication.getName());
     }
 
     @GetMapping("/{id}")
-    public ProductResponse get(@PathVariable Long id) {
-        return productService.get(id);
+    public ProductResponse get(@PathVariable Long id, Authentication authentication) {
+        return productService.get(id, authentication.getName());
     }
 
     @PostMapping
@@ -54,7 +56,9 @@ public class ProductController {
     }
 
     @PatchMapping("/{id}/stock")
-    public ProductResponse adjustStock(@PathVariable Long id, @Valid @RequestBody StockAdjustRequest req) {
-        return productService.adjustStock(id, req.change());
+    public ProductResponse adjustStock(@PathVariable Long id,
+                                       @Valid @RequestBody StockAdjustRequest req,
+                                       Authentication authentication) {
+        return productService.adjustStock(id, req.change(), authentication.getName());
     }
 }

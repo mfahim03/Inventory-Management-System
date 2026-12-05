@@ -1,9 +1,13 @@
 package com.myname.backend.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.OptimisticLock;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "products")
@@ -34,6 +38,21 @@ public class Product {
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
+
+    /** The department that owns this product. Null means unassigned (only admins see it). */
+    @ManyToOne
+    @JoinColumn(name = "department_id")
+    private Department department;
+
+    /** Staff members responsible for managing this product's stock (assigned by the HOD). */
+    @ManyToMany
+    @JoinTable(
+            name = "product_managers",
+            joinColumns = @JoinColumn(name = "product_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id"))
+    @BatchSize(size = 50)
+    @OptimisticLock(excluded = true)
+    private Set<User> managers = new HashSet<>();
 
     /** Optimistic locking: stops two people overwriting each other's stock changes. */
     @Version
@@ -78,6 +97,11 @@ public class Product {
 
     public BigDecimal getPrice() { return price; }
     public void setPrice(BigDecimal price) { this.price = price; }
+
+    public Department getDepartment() { return department; }
+    public void setDepartment(Department department) { this.department = department; }
+
+    public Set<User> getManagers() { return managers; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }

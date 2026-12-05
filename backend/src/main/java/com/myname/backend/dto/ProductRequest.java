@@ -28,5 +28,8 @@ public record ProductRequest(
 
         @NotNull(message = "Price is required")
         @DecimalMin(value = "0.00", message = "Price can't be negative")
-        @Digits(integer = 8, fraction = 2, message = "Price can have at most 2 decimal places") BigDecimal price) {
+        @Digits(integer = 8, fraction = 2, message = "Price can have at most 2 decimal places") BigDecimal price,
+
+        /** Optional: the department that owns this product. */
+        Long departmentId) {
 }

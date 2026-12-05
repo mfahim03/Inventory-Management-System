@@ -3,6 +3,8 @@ package com.myname.backend.dto;
 import com.myname.backend.model.Product;
 
 import java.math.BigDecimal;
+import java.util.Comparator;
+import java.util.List;
 
 public record ProductResponse(
         Long id,
@@ -13,9 +15,14 @@ public record ProductResponse(
         int quantity,
         int reorderLevel,
         BigDecimal price,
-        boolean lowStock) {
+        boolean lowStock,
+        Long departmentId,
+        String departmentName,
+        List<UserSummary> managers,
+        boolean canAdjust) {
 
-    public static ProductResponse from(Product p) {
+    /** canAdjust tells the UI whether the current user may change this product's stock. */
+    public static ProductResponse from(Product p, boolean canAdjust) {
         return new ProductResponse(
                 p.getId(),
                 p.getSku(),
@@ -25,6 +32,13 @@ public record ProductResponse(
                 p.getQuantity(),
                 p.getReorderLevel(),
                 p.getPrice(),
-                p.getQuantity() <= p.getReorderLevel());
+                p.getQuantity() <= p.getReorderLevel(),
+                p.getDepartment() == null ? null : p.getDepartment().getId(),
+                p.getDepartment() == null ? null : p.getDepartment().getName(),
+                p.getManagers().stream()
+                        .sorted(Comparator.comparing(u -> u.getFullName().toLowerCase()))
+                        .map(UserSummary::from)
+                        .toList(),
+                canAdjust);
     }
 }
