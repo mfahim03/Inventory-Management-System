@@ -1,3 +1,5 @@
+## API Overview
+
 All endpoints are under `/api`. Protected endpoints need the header `Authorization: Bearer <token>`. Some endpoints also apply finer rules inside the service layer (for example, which specific products a user may see or adjust), not just the role check in the table.
 
 | Method | Endpoint | Access |
