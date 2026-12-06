@@ -231,4 +231,6 @@ Stop-Service MySQL84
 
 [Notes](./notes.md) : Useful Commands, Troubleshooting, Deployment Notes, Security Notes
 
+# License
+
 Add your chosen license here (for example MIT).
