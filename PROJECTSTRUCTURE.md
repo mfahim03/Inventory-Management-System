@@ -1,3 +1,4 @@
+```
 Inventory Management System/
 ├── backend/                              Spring Boot REST API
 │   ├── pom.xml                           Maven dependencies
@@ -62,3 +63,4 @@ Inventory Management System/
 ├── .gitignore
 ├── LICENSE
 └── README.md
+```
