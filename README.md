@@ -245,9 +245,7 @@ Error responses use the shape `{ "message": "..." }`. A missing or invalid token
 
 ## Project Structure
 
-```
-See the [project structure](./PROJECTSTRUCTURE.md)
-```
+See the [project structure](/PROJECTSTRUCTURE.md)
 
 ## Useful Commands
 
