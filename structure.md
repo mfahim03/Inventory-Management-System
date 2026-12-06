@@ -1,3 +1,5 @@
+## Project Structure
+
 ```
 Inventory Management System/
 ├── backend/                              Spring Boot REST API
